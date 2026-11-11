@@ -745,7 +745,16 @@ function mostrarError(txt){
 }
 
 /* ---------- Sondeo ---------- */
+/* Una sola consulta de estado a la vez: si el servidor tarda más de un segundo
+   en responder, las consultas superpuestas repetirían las líneas del registro. */
+let consultando = false;
 async function consultarEstado(){
+  if (consultando) return;
+  consultando = true;
+  try { await leerEstado(); } finally { consultando = false; }
+}
+
+async function leerEstado(){
   let e;
   try {
     const r = await fetch("/api/estado?id=" + encodeURIComponent(idTrabajo) + "&desde=" + idxLog);
@@ -766,7 +775,9 @@ async function consultarEstado(){
   if (e.log && e.log.length) {
     const caja = $("log");
     const pegado = caja.scrollTop + caja.clientHeight >= caja.scrollHeight - 30;
-    for (const linea of e.log) {
+    // Solo las líneas que todavía no se han mostrado.
+    const primera = e.log_total - e.log.length;
+    for (const linea of e.log.slice(Math.max(0, idxLog - primera))) {
       const s = document.createElement("span");
       s.textContent = linea + "\n";
       if (/\bOK\b/.test(linea)) s.className = "ok";
