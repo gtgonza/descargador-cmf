@@ -1,0 +1,6 @@
+# Resultados de compilar el .exe y archivos temporales: no van al repositorio
+build/
+dist/
+__pycache__/
+*.pyc
+.claude/

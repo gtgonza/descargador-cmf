@@ -1,0 +1,17 @@
+# Configuración de despliegue en Render (https://render.com).
+# Render la lee sola al crear el servicio desde el repositorio de GitHub
+# (New + > Blueprint).
+services:
+  - type: web
+    name: descargador-cmf
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: python app_web.py
+    healthCheckPath: /salud
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.7
+      # Render pide el valor al crear el servicio; no queda escrito en el repositorio.
+      - key: CLAVE_ACCESO
+        sync: false

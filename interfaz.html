@@ -1,0 +1,890 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Descargador CMF</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,300..800;1,400&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --verde:#0B5648;
+    --verde-med:#076D55;
+    --verde-claro:#0C715F;
+    --naranjo:#EF6D01;
+    --naranjo-suave:#F29333;
+    --tinta:#3C3C3B;
+    --gris:#6E6E6D;
+    --gris-claro:#8C8C8B;
+    --linea:#DDE1E0;
+    --linea-tenue:#EDEDED;
+    --nieve:#F4F6F5;
+    --azul:#0070C0;
+    --rojo:#B3261E;
+    --fuente:'Open Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth; overflow-x:clip}
+  body{
+    margin:0; background:#fff; color:var(--tinta); overflow-x:hidden;
+    font:400 15px/1.6 var(--fuente);
+    -webkit-font-smoothing:antialiased;
+  }
+  .lienzo{max-width:1140px; margin:0 auto; padding:0 40px 30px; position:relative}
+  @media(max-width:640px){.lienzo{padding:0 20px 40px}}
+
+  /* ---------- Portada ---------- */
+  .portada{position:relative; padding:30px 0 22px}
+  .portada::before{
+    content:""; position:absolute; left:-40px; top:28px;
+    width:5px; height:64px; background:var(--naranjo);
+  }
+  @media(max-width:640px){.portada::before{left:-20px; height:56px}}
+  .kicker{
+    color:var(--verde-med); font-weight:700; font-size:12.5px;
+    letter-spacing:.2px; margin:0 0 4px;
+  }
+  .portada h1{
+    margin:0; font-size:31px; line-height:1.2; font-weight:800;
+    color:var(--verde); letter-spacing:-.6px; white-space:nowrap;
+  }
+  @media(max-width:900px){.portada h1{font-size:25px}}
+  @media(max-width:640px){.portada h1{font-size:20px; white-space:normal}}
+  .regla{width:110px; height:3px; background:var(--naranjo); margin:14px 0 10px}
+  .meta{
+    color:var(--gris-claro); font-size:11px; font-weight:700;
+    letter-spacing:2.2px; text-transform:uppercase; margin:0;
+  }
+  .adorno{
+    position:absolute; right:-56px; top:-64px; width:150px; height:150px;
+    border-radius:50%; background:var(--nieve); z-index:-1;
+  }
+
+  /* ---------- Rejilla de dos columnas ---------- */
+  .formulario{
+    display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+    gap:0 52px; border-top:1px solid var(--linea);
+  }
+  @media(max-width:900px){
+    .formulario{grid-template-columns:1fr; gap:0}
+  }
+  .columna{display:flex; flex-direction:column}
+
+  /* ---------- Pasos ---------- */
+  .paso{
+    display:grid; grid-template-columns:34px 1fr; gap:0 14px;
+    padding:17px 0; border-bottom:1px solid var(--linea-tenue);
+  }
+  .columna .paso:last-child{border-bottom:0}
+  @media(max-width:900px){.paso{padding:18px 0}}
+  .num{
+    font-size:22px; font-weight:800; color:var(--naranjo);
+    line-height:1; padding-top:1px;
+  }
+  .paso h2{
+    margin:0 0 2px; font-size:17px; font-weight:800; color:var(--verde);
+    letter-spacing:-.2px;
+  }
+  .paso .intro{margin:0 0 14px; color:var(--gris-claro); font-size:12.5px; max-width:52ch}
+
+  /* ---------- Campos ---------- */
+  label{display:block; font-size:12px; font-weight:700; color:var(--tinta); margin-bottom:5px}
+  .ayuda{font-size:11.5px; color:var(--gris-claro); font-weight:400; margin-top:5px; line-height:1.45}
+  input[type=text], input[type=number], select, textarea{
+    width:100%; padding:9px 12px; border:1px solid var(--linea);
+    border-radius:4px; font:inherit; font-size:14px; background:#fff; color:var(--tinta);
+    transition:border-color .15s, box-shadow .15s;
+  }
+  textarea{resize:vertical; min-height:70px; font-size:13.5px; letter-spacing:.3px}
+  input:hover:not(:disabled), select:hover, textarea:hover{border-color:var(--gris-claro)}
+  input:focus, select:focus, textarea:focus{
+    outline:none; border-color:var(--verde); box-shadow:0 0 0 3px rgba(11,86,72,.11);
+  }
+  input:disabled{background:var(--nieve); color:var(--gris-claro); cursor:not-allowed; border-color:var(--linea-tenue)}
+  select{
+    appearance:none; cursor:pointer; padding-right:38px;
+    background-image:url("data:image/svg+xml;charset=utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%236E6E6D' d='M1 1l5 5 5-5'/%3E%3C/svg%3E");
+    background-repeat:no-repeat; background-position:right 14px center;
+  }
+  input[type=file]{
+    padding:9px 13px; font-size:13.5px; cursor:pointer; background:var(--nieve);
+    border-style:dashed;
+  }
+  .con-boton{display:flex; gap:8px; align-items:stretch}
+  .con-boton input{flex:1; min-width:0}
+  .btn-examinar{
+    flex:0 0 auto; white-space:nowrap; background:#fff; border:1px solid var(--linea);
+    border-radius:4px; padding:0 16px; font-size:13.5px; font-weight:700; color:var(--verde-med);
+    display:inline-flex; align-items:center; gap:7px; transition:all .15s;
+  }
+  .btn-examinar:hover:not(:disabled){border-color:var(--verde); background:var(--nieve)}
+  .btn-examinar:disabled{opacity:.55; cursor:progress}
+  .btn-examinar svg{flex:0 0 auto}
+  .enlace-carpeta{
+    background:none; border:0; padding:0; font:inherit; font-size:12.5px; font-weight:700;
+    color:var(--verde-med); text-decoration:underline; text-underline-offset:3px;
+  }
+  .enlace-carpeta:hover{color:var(--naranjo)}
+
+  .rejilla{display:grid; gap:12px 14px}
+  .c2{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .c-destino{grid-template-columns:1fr}
+  .campo-pausa{max-width:190px}
+  .c3{grid-template-columns:repeat(3,minmax(0,1fr))}
+  @media(max-width:680px){.c2,.c3{grid-template-columns:1fr}}
+  .campo{min-width:0}
+
+  /* ---------- Tarjetas de selección ---------- */
+  .opciones{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px}
+  @media(max-width:680px){.opciones{grid-template-columns:1fr}}
+  .opcion{
+    position:relative; display:block; padding:13px 40px 13px 16px; cursor:pointer;
+    background:var(--nieve); border:1px solid transparent; border-radius:4px;
+    transition:background .15s, border-color .15s;
+  }
+  .opcion::before{
+    content:""; position:absolute; left:0; top:0; bottom:0; width:4px;
+    background:var(--linea); transition:background .15s;
+  }
+  .opcion:hover{background:#eef1f0}
+  .opcion.activo{background:#fff; border-color:var(--linea)}
+  .opcion.activo::before{background:var(--naranjo)}
+  .opcion input{position:absolute; opacity:0; pointer-events:none}
+  .opcion b{
+    display:block; font-size:14px; font-weight:700; color:var(--gris);
+    margin-bottom:1px; transition:color .15s;
+  }
+  .opcion.activo b{color:var(--verde)}
+  .opcion span{display:block; font-size:11.5px; color:var(--gris-claro); line-height:1.4}
+  .marca{
+    position:absolute; top:50%; margin-top:-8px; right:14px; width:17px; height:17px; border-radius:50%;
+    border:1.5px solid var(--linea); transition:all .15s;
+  }
+  .opcion.activo .marca{
+    border-color:var(--verde); background:var(--verde);
+    background-image:url("data:image/svg+xml;charset=utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='9' viewBox='0 0 11 9'%3E%3Cpath fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' d='M1 4.5l3 3 6-6'/%3E%3C/svg%3E");
+    background-repeat:no-repeat; background-position:center;
+  }
+
+  /* ---------- Segmentos (RUTs / CSV) ---------- */
+  .segmentos{display:inline-flex; border-bottom:1px solid var(--linea); margin-bottom:14px; gap:22px}
+  .segmentos button{
+    background:none; border:0; padding:0 0 9px; font:inherit; font-size:13px; font-weight:700;
+    color:var(--gris-claro); cursor:pointer; position:relative; letter-spacing:.1px;
+  }
+  .segmentos button:hover{color:var(--gris)}
+  .segmentos button.activa{color:var(--verde)}
+  .segmentos button.activa::after{
+    content:""; position:absolute; left:0; right:0; bottom:-1px; height:2.5px; background:var(--naranjo);
+  }
+
+  /* ---------- Avanzado ---------- */
+  details.avanzado{margin-top:14px}
+  details.avanzado summary{
+    cursor:pointer; font-size:13px; font-weight:700; color:var(--verde-med);
+    list-style:none; display:flex; align-items:center; gap:7px; user-select:none;
+  }
+  details.avanzado summary::-webkit-details-marker{display:none}
+  details.avanzado summary::before{
+    content:"+"; display:inline-flex; align-items:center; justify-content:center;
+    width:17px; height:17px; border:1.5px solid currentColor; border-radius:50%;
+    font-size:12px; font-weight:700; line-height:1;
+  }
+  details.avanzado[open] summary::before{content:"−"}
+  details.avanzado > div{padding-top:12px}
+
+  /* ---------- Botones ---------- */
+  button{font:inherit; cursor:pointer}
+  .btn{
+    border:1px solid transparent; border-radius:3px; padding:11px 26px;
+    font-size:14px; font-weight:700; letter-spacing:.2px; transition:all .15s;
+  }
+  .primario{background:var(--verde); color:#fff}
+  .primario:hover:not(:disabled){background:var(--verde-claro)}
+  .primario:disabled{background:var(--linea); color:var(--gris-claro); cursor:not-allowed}
+  .secundario{background:#fff; border-color:var(--linea); color:var(--gris)}
+  .secundario:hover:not(:disabled){border-color:var(--gris-claro); color:var(--tinta)}
+  .secundario:disabled{opacity:.5; cursor:not-allowed}
+  .naranjo{background:var(--naranjo); color:#fff}
+  .naranjo:hover{background:var(--naranjo-suave)}
+  .acciones{display:flex; gap:12px; align-items:center; flex-wrap:wrap}
+
+  /* ---------- Resumen previo ---------- */
+  .resumen{
+    background:var(--nieve); border-left:4px solid var(--naranjo);
+    padding:12px 16px; margin:0 0 14px; font-size:13px; color:var(--gris); line-height:1.5;
+  }
+  .resumen b{color:var(--verde); font-weight:700}
+  .resumen.vacio{border-left-color:var(--linea); color:var(--gris-claro)}
+
+  /* ---------- Progreso ---------- */
+  .bloque{border-top:1px solid var(--linea); padding:24px 0}
+  .lanzar{
+    position:sticky; bottom:0; z-index:5; background:#fff;
+    border-top:1px solid var(--linea); padding:14px 0;
+    display:grid; grid-template-columns:minmax(0,1fr) auto; gap:10px 24px; align-items:center;
+    box-shadow:0 -10px 18px -14px rgba(0,0,0,.16);
+  }
+  @media(max-width:640px){.lanzar{grid-template-columns:1fr}}
+  .lanzar .resumen{margin:0}
+  .lanzar .error-msg{grid-column:1/-1; margin:0}
+  .bloque h2{
+    margin:0 0 16px; font-size:18px; font-weight:800; color:var(--verde); letter-spacing:-.2px;
+  }
+  .pista{height:4px; background:var(--linea-tenue); overflow:hidden; margin-bottom:12px}
+  .relleno{height:100%; width:0; background:var(--naranjo); transition:width .4s ease}
+  .relleno.indeterminado{
+    width:35% !important;
+    animation:vaiven 1.4s ease-in-out infinite;
+  }
+  @keyframes vaiven{0%{margin-left:-35%}100%{margin-left:100%}}
+  .linea-estado{
+    display:flex; justify-content:space-between; gap:16px; flex-wrap:wrap;
+    font-size:13px; color:var(--gris); margin-bottom:20px;
+  }
+  .linea-estado b{color:var(--verde); font-weight:700}
+  #log{
+    background:var(--verde); color:#DDE9E5; padding:16px 18px; height:190px; overflow:auto;
+    font:400 12.5px/1.7 ui-monospace,'SF Mono',Menlo,Consolas,monospace;
+    white-space:pre-wrap; word-break:break-word; border-radius:3px;
+  }
+  #log::-webkit-scrollbar{width:9px}
+  #log::-webkit-scrollbar-thumb{background:rgba(255,255,255,.22); border-radius:9px}
+  #log .ok{color:#9FE3C9} #log .mal{color:#FFB48A} #log .tit{color:#fff; font-weight:700}
+
+  /* ---------- Resultados ---------- */
+  .cifras{
+    display:grid; grid-template-columns:repeat(4,minmax(0,1fr));
+    border-top:1px solid var(--linea); border-bottom:1px solid var(--linea); margin-bottom:26px;
+  }
+  @media(max-width:680px){.cifras{grid-template-columns:repeat(2,1fr)}}
+  .cifra{padding:15px 8px 15px 0}
+  .cifra + .cifra{padding-left:24px; border-left:1px solid var(--linea-tenue)}
+  .cifra b{display:block; font-size:27px; font-weight:800; color:var(--verde); line-height:1.1}
+  .cifra.destaca b{color:var(--naranjo)}
+  .cifra span{
+    display:block; font-size:11px; font-weight:700; color:var(--gris-claro);
+    letter-spacing:1.4px; text-transform:uppercase; margin-top:5px;
+  }
+  .filtros{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px}
+  .filtros button{
+    background:#fff; border:1px solid var(--linea); border-radius:99px; padding:6px 15px;
+    font-size:12.5px; font-weight:700; color:var(--gris); transition:all .15s;
+  }
+  .filtros button:hover{border-color:var(--gris-claro)}
+  .filtros button.activa{background:var(--verde); border-color:var(--verde); color:#fff}
+  .tabla-contenedor{max-height:300px; overflow:auto; border:1px solid var(--linea); border-radius:3px}
+  table{width:100%; border-collapse:collapse; font-size:13.5px}
+  th,td{text-align:left; padding:11px 14px; border-bottom:1px solid var(--linea-tenue); vertical-align:top}
+  thead th{
+    position:sticky; top:0; background:var(--nieve); font-size:10.5px; font-weight:800;
+    letter-spacing:1.2px; text-transform:uppercase; color:var(--gris);
+    border-bottom:1px solid var(--linea);
+  }
+  tbody tr:last-child td{border-bottom:0}
+  tbody tr:hover{background:#FAFBFB}
+  td.entidad{font-weight:600; color:var(--verde)}
+  .etq{
+    display:inline-block; font-size:10.5px; font-weight:800; padding:3px 10px;
+    border-radius:99px; letter-spacing:.7px; text-transform:uppercase; white-space:nowrap;
+  }
+  .e-OK{background:#E3F0EB; color:var(--verde-med)}
+  .e-SIN_ENLACE{background:#FDEDE0; color:#B85504}
+  .e-ERROR{background:#FBE9E8; color:var(--rojo)}
+
+  /* ---------- Avisos ---------- */
+  .nota{
+    background:var(--nieve); border-left:4px solid var(--linea); padding:12px 16px;
+    font-size:12.5px; color:var(--gris); margin-top:16px; line-height:1.55;
+  }
+  .nota b{color:var(--verde)}
+  .error-msg{
+    background:#FBE9E8; border-left:4px solid var(--rojo); padding:11px 16px;
+    font-size:13px; color:var(--rojo); margin:24px 0 0; font-weight:600;
+  }
+  code{
+    background:var(--nieve); padding:2px 6px; border-radius:3px;
+    font-family:ui-monospace,Menlo,Consolas,monospace; font-size:12.5px; color:var(--verde-med);
+  }
+  .oculto{display:none !important}
+
+  /* ---------- Pie ---------- */
+  .pie{
+    display:flex; align-items:center; justify-content:space-between; gap:20px;
+    border-top:1px solid var(--linea); padding:14px 0 0; margin-top:18px;
+  }
+  .pie p{margin:0; font-size:12px; color:var(--gris-claro); line-height:1.6}
+  .puntos{display:flex; gap:7px}
+  .puntos i{width:9px; height:9px; border-radius:50%; display:block}
+  .barra-pie{height:4px; background:var(--verde); width:150px; margin-top:16px; margin-left:auto}
+</style>
+</head>
+<body>
+
+<div class="lienzo">
+
+  <div class="adorno"></div>
+
+  <header class="portada">
+    <p class="kicker">Comisión para el Mercado Financiero · Información pública</p>
+    <h1>Descarga memorias y estados financieros</h1>
+    <div class="regla"></div>
+    <p class="meta">QA Consultores</p>
+  </header>
+
+  <div class="formulario">
+  <div class="columna">
+
+  <!-- 1 -->
+  <section class="paso">
+    <div class="num">1</div>
+    <div>
+      <h2>Qué documentos necesitas</h2>
+      <p class="intro">Puedes pedir uno o los dos en la misma corrida.</p>
+      <div class="opciones">
+        <label class="opcion activo" id="lblMem">
+          <input type="checkbox" id="tipoMemorias" checked>
+          <span class="marca"></span>
+          <b>Memorias anuales</b>
+          <span>Una por año y por entidad</span>
+        </label>
+        <label class="opcion" id="lblEeff">
+          <input type="checkbox" id="tipoEeff">
+          <span class="marca"></span>
+          <b>Estados financieros</b>
+          <span>EEFF y análisis razonado, por período</span>
+        </label>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2 -->
+  <section class="paso">
+    <div class="num">2</div>
+    <div>
+      <h2>De qué entidades</h2>
+      <p class="intro">Escribe los RUT o sube una planilla si son muchas.</p>
+
+      <div class="segmentos">
+        <button type="button" class="activa" data-modo="manual">Escribir RUT</button>
+        <button type="button" data-modo="csv">Subir planilla</button>
+      </div>
+
+      <div id="panelManual">
+        <label for="ruts">RUT de las entidades</label>
+        <textarea id="ruts" placeholder="99511240&#10;91.337.000 - 7&#10;76123456"></textarea>
+        <div class="ayuda">
+          Uno por línea (o separados por coma). Da lo mismo cómo lo escribas:
+          <code>91337000</code>, <code>91.337.000-7</code> o <code>91337000 - 7</code>
+          son la misma entidad.
+        </div>
+      </div>
+
+      <div id="panelCsv" class="oculto">
+        <label for="archivoCsv">Planilla CSV</label>
+        <input type="file" id="archivoCsv" accept=".csv,text/csv">
+        <div class="ayuda">
+          Columna obligatoria: <code>rut</code>. Opcionales: <code>nombre</code>,
+          <code>tipoentidad</code>, <code>mercado</code>, <code>vig</code>.
+          Se incluye <code>ejemplo_emisores.csv</code> como plantilla.
+        </div>
+        <div id="resumenCsv" class="ayuda"></div>
+      </div>
+
+      <div style="margin-top:22px; max-width:420px">
+        <label for="registro">Registro al que pertenecen</label>
+        <select id="registro">
+          <option value="RVEMI|V|NV">Emisores de valores de oferta pública</option>
+          <option value="RGEIN|O|VI">Entidades informantes Ley 20.382</option>
+          <option value="__otro__">Otro registro — ingresar códigos</option>
+        </select>
+      </div>
+
+      <details class="avanzado" id="detalleCodigos">
+        <summary>Códigos del registro</summary>
+        <div>
+          <div class="rejilla c3">
+            <div class="campo"><label for="tipoentidad">tipoentidad</label><input type="text" id="tipoentidad" value="RVEMI" disabled></div>
+            <div class="campo"><label for="mercado">mercado</label><input type="text" id="mercado" value="V" disabled></div>
+            <div class="campo"><label for="vig">vig</label><input type="text" id="vig" value="NV" disabled></div>
+          </div>
+          <div class="ayuda">
+            Los tres van juntos y cambian según el registro. Para bancos, seguros o fondos,
+            elige <b>Otro registro</b> y cópialos desde la URL de la ficha de cualquier
+            entidad de ese registro en cmfchile.cl.
+          </div>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  </div><!-- /columna -->
+  <div class="columna">
+
+  <!-- 3 -->
+  <section class="paso">
+    <div class="num">3</div>
+    <div>
+      <h2>De qué años</h2>
+      <p class="intro">El rango se recorre completo, año por año.</p>
+      <div class="rejilla c2" style="max-width:420px">
+        <div class="campo"><label for="anioDesde">Desde</label><input type="number" id="anioDesde" value="2015" min="1990" max="2100"></div>
+        <div class="campo"><label for="anioHasta">Hasta</label><input type="number" id="anioHasta" value="2025" min="1990" max="2100"></div>
+      </div>
+
+      <div id="opcionesEeff" class="oculto" style="margin-top:24px">
+        <div class="rejilla c3">
+          <div class="campo">
+            <label for="meses">Períodos de los EEFF</label>
+            <select id="meses">
+              <option value="12">Solo diciembre (anual)</option>
+              <option value="03,06,09,12">Los cuatro trimestres</option>
+              <option value="06,12">Junio y diciembre</option>
+            </select>
+          </div>
+          <div class="campo">
+            <label for="tipoBalance">Balance</label>
+            <select id="tipoBalance"><option value="C">Consolidado</option><option value="I">Individual</option></select>
+          </div>
+          <div class="campo">
+            <label for="tipoNorma">Norma contable</label>
+            <select id="tipoNorma">
+              <option value="AUTO">Automático — IFRS, si no NCh</option>
+              <option value="IFRS">Solo IFRS</option>
+              <option value="NCH">Solo Norma Chilena</option>
+            </select>
+          </div>
+        </div>
+        <div class="ayuda">En <b>Automático</b> se intenta IFRS y, si no hay nada, Norma Chilena.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 -->
+  <section class="paso">
+    <div class="num">4</div>
+    <div>
+      <h2>Dónde guardar</h2>
+      <p class="intro">Los archivos quedan en tu computador, ordenados por entidad.</p>
+      <div class="rejilla c2 c-destino">
+        <div class="campo">
+          <label for="salida">Carpeta de destino</label>
+          <div class="con-boton">
+            <input type="text" id="salida" placeholder="Descargas_CMF (en tu carpeta personal)">
+            <button type="button" class="btn-examinar" id="btnExaminar">
+              <svg width="15" height="13" viewBox="0 0 15 13" fill="none" aria-hidden="true">
+                <path d="M1 11.5V1.5h4l1.4 1.8H14v8.2a.8.8 0 0 1-.8.8H1.8a.8.8 0 0 1-.8-.8Z"
+                      stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
+              </svg>
+              Examinar…
+            </button>
+          </div>
+          <div class="ayuda" id="ayudaSalida">Si no existe, se crea sola.</div>
+        </div>
+        <div class="campo campo-pausa">
+          <label for="sleep">Pausa entre consultas</label>
+          <input type="number" id="sleep" value="1.5" step="0.5" min="0.5">
+          <div class="ayuda">Segundos. No la bajes mucho: es cortesía con el servidor de la CMF.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  </div><!-- /columna -->
+  </div><!-- /formulario -->
+
+  <!-- Barra de acción: queda siempre visible al pie de la ventana -->
+  <section class="lanzar">
+    <div class="resumen vacio" id="conteoPrevio">Completa los RUT para ver el resumen de la consulta.</div>
+    <div class="acciones">
+      <button class="btn primario" id="btnIniciar">Iniciar descarga</button>
+      <button class="btn secundario oculto" id="btnCancelar">Detener</button>
+    </div>
+    <div id="errorCaja" class="error-msg oculto"></div>
+  </section>
+
+  <!-- Progreso -->
+  <section class="bloque oculto" id="tarjetaProgreso">
+    <h2>En curso</h2>
+    <div class="pista"><div class="relleno" id="relleno"></div></div>
+    <div class="linea-estado">
+      <span id="estadoTexto">Preparando…</span>
+      <span id="estadoConteo"></span>
+    </div>
+    <div id="log"></div>
+  </section>
+
+  <!-- Resultados -->
+  <section class="bloque oculto" id="tarjetaResultados">
+    <h2>Resultado</h2>
+    <div class="cifras">
+      <div class="cifra"><b id="nOk">0</b><span>Descargados</span></div>
+      <div class="cifra"><b id="nSin">0</b><span>Sin información</span></div>
+      <div class="cifra destaca"><b id="nErr">0</b><span>Con error</span></div>
+      <div class="cifra"><b id="nPeso">0</b><span>MB en total</span></div>
+    </div>
+
+    <div class="acciones" style="margin-bottom:26px">
+      <button class="btn naranjo" id="btnZip">Descargar todo en ZIP</button>
+      <button class="btn secundario" id="btnAbrirCarpeta">Abrir carpeta</button>
+      <button class="btn secundario" id="btnNueva">Nueva consulta</button>
+    </div>
+    <p class="ayuda" id="rutaSalida" style="margin:-16px 0 22px"></p>
+
+    <div class="filtros">
+      <button class="activa" data-filtro="todos">Todo</button>
+      <button data-filtro="OK">Descargados</button>
+      <button data-filtro="SIN_ENLACE">Sin información</button>
+      <button data-filtro="ERROR">Con error</button>
+    </div>
+
+    <div class="tabla-contenedor">
+      <table>
+        <thead><tr>
+          <th>Tipo</th><th>RUT</th><th>Entidad</th><th>Período</th>
+          <th>Documento</th><th>Peso</th><th>Estado</th>
+        </tr></thead>
+        <tbody id="cuerpoTabla"></tbody>
+      </table>
+    </div>
+
+    <div class="nota">
+      <b>Sin información</b> no es un error: significa que la CMF no publica ese documento
+      para esa entidad en ese período. El detalle completo queda también en los archivos
+      <code>manifiesto_*.csv</code> dentro de la carpeta de destino.
+    </div>
+  </section>
+
+  <footer class="pie">
+    <p>
+      Corre localmente en este computador.<br>
+      Solo consulta información pública del sitio de la CMF.
+    </p>
+    <div class="puntos">
+      <i style="background:var(--verde-med)"></i>
+      <i style="background:var(--naranjo)"></i>
+      <i style="background:var(--azul)"></i>
+    </div>
+  </footer>
+  <div class="barra-pie"></div>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let idxLog = 0, encuesta = null, csvTexto = "", modo = "manual";
+let filasResultado = [], filtroActual = "todos";
+
+/* ---------- Formulario ---------- */
+function pintarOpciones(){
+  $("lblMem").classList.toggle("activo", $("tipoMemorias").checked);
+  $("lblEeff").classList.toggle("activo", $("tipoEeff").checked);
+  $("opcionesEeff").classList.toggle("oculto", !$("tipoEeff").checked);
+  calcularPrevio();
+}
+$("tipoMemorias").addEventListener("change", pintarOpciones);
+$("tipoEeff").addEventListener("change", pintarOpciones);
+
+document.querySelectorAll(".segmentos button").forEach(b => {
+  b.addEventListener("click", () => {
+    document.querySelectorAll(".segmentos button").forEach(x => x.classList.remove("activa"));
+    b.classList.add("activa");
+    modo = b.dataset.modo;
+    $("panelManual").classList.toggle("oculto", modo !== "manual");
+    $("panelCsv").classList.toggle("oculto", modo !== "csv");
+    calcularPrevio();
+  });
+});
+
+$("registro").addEventListener("change", () => {
+  const v = $("registro").value;
+  const manual = v === "__otro__";
+  ["tipoentidad","mercado","vig"].forEach(id => $(id).disabled = !manual);
+  if (manual) { $("detalleCodigos").open = true; }
+  else {
+    const [t,m,g] = v.split("|");
+    $("tipoentidad").value = t; $("mercado").value = m; $("vig").value = g;
+  }
+});
+
+$("archivoCsv").addEventListener("change", (e) => {
+  const f = e.target.files[0];
+  if (!f) { csvTexto = ""; $("resumenCsv").textContent = ""; calcularPrevio(); return; }
+  const lector = new FileReader();
+  lector.onload = () => {
+    csvTexto = lector.result;
+    const filas = Math.max(0, csvTexto.trim().split(/\r?\n/).length - 1);
+    $("resumenCsv").textContent = `${f.name} — ${filas} entidad(es) detectada(s).`;
+    calcularPrevio();
+  };
+  lector.readAsText(f, "utf-8");
+});
+
+/* Misma lógica que parsear_ruts_texto() en app.py: separan el salto de línea y
+   la coma, no el espacio, para que "91337000 - 7" cuente como UNA entidad. */
+function parsearRuts(texto){
+  const ruts = [], vistos = new Set();
+  for (let linea of (texto || "").split(/[\n\r,;]+/)) {
+    linea = linea.trim();
+    if (!linea) continue;
+    linea = linea.replace(/\s*-\s*/g, "-").replace(/\./g, "");
+    for (let bloque of linea.split(/\s+/)) {
+      bloque = bloque.replace(/-[0-9kK]$/, "").replace(/[^0-9]/g, "");
+      if (bloque.length >= 6 && !vistos.has(bloque)) { vistos.add(bloque); ruts.push(bloque); }
+    }
+  }
+  return ruts;
+}
+
+function contarEntidades(){
+  if (modo === "csv") return Math.max(0, csvTexto.trim() ? csvTexto.trim().split(/\r?\n/).length - 1 : 0);
+  return parsearRuts($("ruts").value).length;
+}
+
+function calcularPrevio(){
+  const caja = $("conteoPrevio");
+  const n = contarEntidades();
+  const a1 = +$("anioDesde").value, a2 = +$("anioHasta").value;
+  const anios = Math.max(0, Math.abs(a2 - a1) + 1);
+  const docs = [];
+  if ($("tipoMemorias").checked) docs.push("memorias");
+  if ($("tipoEeff").checked) docs.push("estados financieros");
+  let consultas = 0;
+  if ($("tipoMemorias").checked) consultas += n * anios;
+  if ($("tipoEeff").checked) consultas += n * anios * $("meses").value.split(",").length;
+
+  if (!n || !consultas) {
+    caja.className = "resumen vacio";
+    caja.textContent = !docs.length
+      ? "Elige al menos un tipo de documento en el paso 1."
+      : "Completa los RUT para ver el resumen de la consulta.";
+    return;
+  }
+  const min = Math.ceil(consultas * (+$("sleep").value + 1.2) / 60);
+  caja.className = "resumen";
+  caja.innerHTML = `Se consultarán <b>${n}</b> entidad(es) por <b>${anios}</b> año(s) ` +
+    `para ${docs.join(" y ")}: <b>${consultas}</b> consultas al sitio de la CMF, ` +
+    `aproximadamente <b>${min} minuto${min === 1 ? "" : "s"}</b>.`;
+}
+["ruts","anioDesde","anioHasta","sleep"].forEach(id => $(id).addEventListener("input", calcularPrevio));
+["meses"].forEach(id => $(id).addEventListener("change", calcularPrevio));
+
+/* ---------- Iniciar / detener ---------- */
+$("btnIniciar").addEventListener("click", async () => {
+  const tipos = [];
+  if ($("tipoMemorias").checked) tipos.push("memorias");
+  if ($("tipoEeff").checked) tipos.push("eeff");
+
+  const cfg = {
+    tipos,
+    ruts: modo === "manual" ? $("ruts").value : "",
+    csv_texto: modo === "csv" ? csvTexto : "",
+    tipoentidad: $("tipoentidad").value, mercado: $("mercado").value, vig: $("vig").value,
+    anio_desde: $("anioDesde").value, anio_hasta: $("anioHasta").value,
+    meses: $("meses").value, tipo_balance: $("tipoBalance").value,
+    tipo_norma: $("tipoNorma").value, salida: $("salida").value, sleep: $("sleep").value,
+  };
+
+  mostrarError("");
+  let datos, r;
+  try {
+    r = await fetch("/api/iniciar", {
+      method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(cfg)
+    });
+    datos = await r.json();
+  } catch { mostrarError("Se perdió la conexión con la aplicación. ¿Se cerró la ventana del servidor?"); return; }
+  if (!r.ok) { mostrarError(datos.error || "No se pudo iniciar."); return; }
+
+  idxLog = 0; $("log").textContent = ""; $("cuerpoTabla").innerHTML = "";
+  $("relleno").style.width = "0%";
+  $("tarjetaProgreso").classList.remove("oculto");
+  $("tarjetaResultados").classList.add("oculto");
+  $("btnIniciar").disabled = true;
+  $("btnIniciar").textContent = "Descargando…";
+  $("btnCancelar").classList.remove("oculto");
+  $("tarjetaProgreso").scrollIntoView({behavior:"smooth", block:"start"});
+  encuesta = setInterval(consultarEstado, 1000);
+  consultarEstado();
+});
+
+$("btnCancelar").addEventListener("click", () => {
+  fetch("/api/cancelar", {method:"POST"});
+  $("btnCancelar").disabled = true;
+  $("btnCancelar").textContent = "Deteniendo…";
+});
+
+$("btnExaminar").addEventListener("click", async () => {
+  const b = $("btnExaminar");
+  b.disabled = true;
+  const original = b.innerHTML;
+  b.textContent = "Elige la carpeta…";
+  try {
+    const r = await fetch("/api/elegir-carpeta", {
+      method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({actual: $("salida").value})
+    });
+    const d = await r.json();
+    if (d.error) mostrarError(d.error);
+    else if (d.ruta) { $("salida").value = d.ruta; mostrarError(""); }
+  } catch {
+    mostrarError("No se pudo abrir el selector de carpetas.");
+  }
+  b.innerHTML = original;
+  b.disabled = false;
+});
+
+$("btnAbrirCarpeta").addEventListener("click", async () => {
+  try {
+    // Sin ruta: el servidor abre la carpeta que realmente usó la descarga.
+    const r = await fetch("/api/abrir-carpeta", {
+      method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({})
+    });
+    const d = await r.json();
+    if (d.error) mostrarError(d.error);
+  } catch { /* sin conexión con el servidor */ }
+});
+
+$("btnZip").addEventListener("click", () => { window.location = "/api/zip"; });
+$("btnNueva").addEventListener("click", () => {
+  $("tarjetaResultados").classList.add("oculto");
+  $("tarjetaProgreso").classList.add("oculto");
+  window.scrollTo({top:0, behavior:"smooth"});
+});
+
+document.querySelectorAll(".filtros button").forEach(b => {
+  b.addEventListener("click", () => {
+    document.querySelectorAll(".filtros button").forEach(x => x.classList.remove("activa"));
+    b.classList.add("activa");
+    filtroActual = b.dataset.filtro;
+    pintarTabla();
+  });
+});
+
+function mostrarError(txt){
+  $("errorCaja").textContent = txt;
+  $("errorCaja").classList.toggle("oculto", !txt);
+}
+
+/* ---------- Sondeo ---------- */
+async function consultarEstado(){
+  let e;
+  try { e = await (await fetch("/api/estado?desde=" + idxLog)).json(); }
+  catch { return; }
+
+  if (e.log && e.log.length) {
+    const caja = $("log");
+    const pegado = caja.scrollTop + caja.clientHeight >= caja.scrollHeight - 30;
+    for (const linea of e.log) {
+      const s = document.createElement("span");
+      s.textContent = linea + "\n";
+      if (/\bOK\b/.test(linea)) s.className = "ok";
+      else if (/ERROR/i.test(linea)) s.className = "mal";
+      else if (linea.includes("===")) s.className = "tit";
+      caja.appendChild(s);
+    }
+    idxLog = e.log_total;
+    if (pegado) caja.scrollTop = caja.scrollHeight;
+  }
+
+  const pct = e.total ? Math.round(e.hechos / e.total * 100) : 0;
+  const rel = $("relleno");
+  if (e.corriendo && !e.total) rel.classList.add("indeterminado");
+  else { rel.classList.remove("indeterminado"); rel.style.width = pct + "%"; }
+
+  $("estadoTexto").textContent = e.corriendo
+    ? (e.etapa || "Consultando el sitio de la CMF…")
+    : (e.terminado ? (e.cancelado ? "Detenido por el usuario" : "Consulta finalizada") : "Preparando…");
+  $("estadoConteo").innerHTML = e.total
+    ? `<b>${e.hechos}</b> de <b>${e.total}</b> consultas · ${Math.round(e.segundos)}s`
+    : "";
+
+  if (e.terminado) {
+    clearInterval(encuesta); encuesta = null;
+    $("btnIniciar").disabled = false;
+    $("btnIniciar").textContent = "Iniciar descarga";
+    $("btnCancelar").classList.add("oculto");
+    $("btnCancelar").disabled = false;
+    $("btnCancelar").textContent = "Detener";
+    if (e.error) mostrarError("Ocurrió un problema: " + e.error);
+    mostrarResultados(e);
+  }
+}
+
+function mostrarResultados(e){
+  filasResultado = e.resultados || [];
+  const ok = filasResultado.filter(f => f.estado === "OK");
+  $("nOk").textContent = ok.length;
+  $("nSin").textContent = filasResultado.filter(f => f.estado === "SIN_ENLACE").length;
+  $("nErr").textContent = filasResultado.filter(f => f.estado === "ERROR").length;
+  $("nPeso").textContent = (ok.reduce((s,f) => s + (f.bytes||0), 0) / 1048576).toFixed(1);
+  $("rutaSalida").textContent = e.carpeta ? "Guardado en " + e.carpeta : "";
+  $("btnZip").disabled = ok.length === 0;
+
+  const orden = {ERROR:0, OK:1, SIN_ENLACE:2};
+  filasResultado.sort((a,b) => (orden[a.estado]??3) - (orden[b.estado]??3));
+  filtroActual = "todos";
+  document.querySelectorAll(".filtros button").forEach((x,i) => x.classList.toggle("activa", i === 0));
+  pintarTabla();
+
+  $("tarjetaResultados").classList.remove("oculto");
+  $("tarjetaResultados").scrollIntoView({behavior:"smooth", block:"start"});
+}
+
+function pintarTabla(){
+  const cuerpo = $("cuerpoTabla");
+  cuerpo.innerHTML = "";
+  const filas = filtroActual === "todos"
+    ? filasResultado : filasResultado.filter(f => f.estado === filtroActual);
+
+  if (!filas.length) {
+    const tr = document.createElement("tr");
+    const td = document.createElement("td");
+    td.colSpan = 7; td.style.color = "var(--gris-claro)"; td.style.padding = "26px 14px";
+    td.textContent = "No hay filas en esta categoría.";
+    tr.appendChild(td); cuerpo.appendChild(tr); return;
+  }
+
+  for (const f of filas) {
+    const tr = document.createElement("tr");
+    const celdas = [
+      [f.tipo, ""], [f.rut, ""], [f.nombre, "entidad"],
+      [f.periodo || "—", ""], [f.documento || "—", ""],
+      [f.bytes ? (f.bytes/1024).toFixed(0) + " KB" : "—", ""],
+    ];
+    for (const [txt, cls] of celdas) {
+      const td = document.createElement("td");
+      td.textContent = txt; if (cls) td.className = cls;
+      tr.appendChild(td);
+    }
+    const td = document.createElement("td");
+    const sp = document.createElement("span");
+    sp.className = "etq e-" + f.estado;
+    sp.textContent = f.estado === "SIN_ENLACE" ? "sin info"
+                   : f.estado === "OK" ? "descargado" : "error";
+    td.appendChild(sp); tr.appendChild(td);
+    cuerpo.appendChild(tr);
+  }
+}
+
+/* ---------- Configuración inicial ---------- */
+async function cargarConfig(){
+  try {
+    const c = await (await fetch("/api/config")).json();
+    if (c.salida_por_defecto) {
+      $("salida").placeholder = c.salida_por_defecto;
+      $("ayudaSalida").innerHTML =
+        'Por defecto: <code>' + c.salida_por_defecto + '</code>. Si la carpeta no existe, se crea sola.';
+    }
+    if (!c.selector) {
+      $("btnExaminar").classList.add("oculto");
+      $("btnAbrirCarpeta").classList.add("oculto");
+    }
+  } catch { $("btnExaminar").classList.add("oculto"); }
+}
+
+pintarOpciones();
+cargarConfig();
+</script>
+</body>
+</html>
