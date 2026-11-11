@@ -74,7 +74,7 @@ así que comprar un certificado no tiene sentido en este caso.
 | Sección | Qué hace |
 |---|---|
 | **1 · Qué descargar** | Memorias, Estados Financieros, o ambos en la misma corrida. |
-| **2 · Entidades** | RUTs escritos a mano (acepta `76.123.456-7`) o un CSV con varias empresas. |
+| **2 · Entidades** | Búsqueda por nombre ("aguas andinas" entrega el RUT), RUTs escritos a mano (acepta `76.123.456-7`) o un CSV con varias empresas. |
 | **3 · Período** | Rango de años. Para EEFF además: trimestres, balance consolidado/individual y norma contable. |
 | **4 · Dónde guardar** | Carpeta donde quedan los PDF y la pausa entre consultas. El botón **Examinar…** abre el selector de carpetas de Windows/Mac. |
 
@@ -89,6 +89,13 @@ Al terminar aparece una tabla filtrable con todo lo descargado, más los botones
 > python.org para Windows y en el de macOS. En Linux puede faltar
 > (`sudo apt install python3-tk`); si no está, el botón simplemente no aparece y
 > la ruta se escribe a mano.
+
+### Buscar por nombre
+El campo **Buscar por nombre** consulta el listado público de entidades de la
+CMF (vigentes y no vigentes) para el registro elegido. Ignora mayúsculas y
+tildes, acepta palabras incompletas y tolera errores menores de tipeo. Al
+elegir una entidad, su RUT se agrega a la lista. Si una entidad no aparece,
+puede pertenecer al otro registro: basta cambiarlo en el selector.
 
 ### Tipo de registro
 Los tres códigos (`tipoentidad`, `mercado`, `vig`) van juntos. Vienen dos
@@ -151,6 +158,8 @@ Los manifiestos CSV registran qué se descargó, qué no existía y qué falló.
 | `interfaz.html` | El formulario. |
 | `descargar_memorias_cmf.py` | Script original de memorias (sin modificar). |
 | `descargar_eeff_cmf.py` | Script original de EEFF (sin modificar). |
+| `buscador_cmf.py` | Buscador de entidades por nombre (entrega el RUT). |
+| `app_web.py` / `interfaz_web.html` / `render.yaml` | Versión web; ver `GUIA_WEB.md`. |
 | `iniciar.bat` / `iniciar.command` / `iniciar.sh` | Lanzadores desde el código. |
 | `build_exe.bat` + `DescargadorCMF.spec` | Generan el ejecutable de Windows. |
 | `icono.ico` | Icono del ejecutable. |

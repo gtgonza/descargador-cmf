@@ -75,6 +75,7 @@ def _cargar_modulo(nombre: str, archivo: str):
 
 mem = _cargar_modulo("cmf_memorias", "descargar_memorias_cmf.py")
 eeff = _cargar_modulo("cmf_eeff", "descargar_eeff_cmf.py")
+buscador = _cargar_modulo("buscador_cmf", "buscador_cmf.py")
 
 try:
     import requests
@@ -614,6 +615,17 @@ class Handler(BaseHTTPRequestHandler):
             })
         elif ruta.path == "/api/zip":
             self._enviar_zip()
+        elif ruta.path == "/api/buscar":
+            # Buscador por nombre: entrega el RUT desde el listado público de la CMF.
+            q = parse_qs(ruta.query)
+            try:
+                self._json({"resultados": buscador.buscar(
+                    (q.get("q") or [""])[0][:80],
+                    (q.get("tipoentidad") or ["RVEMI"])[0].strip(),
+                    (q.get("mercado") or ["V"])[0].strip(),
+                )})
+            except Exception as exc:  # noqa: BLE001
+                self._json({"error": f"No se pudo obtener el listado de entidades de la CMF: {exc}"}, 502)
         else:
             self._json({"error": "no encontrado"}, 404)
 

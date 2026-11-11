@@ -15,9 +15,11 @@ a = Analysis(
         ('interfaz.html', '.'),
         ('descargar_memorias_cmf.py', '.'),
         ('descargar_eeff_cmf.py', '.'),
+        ('buscador_cmf.py', '.'),
         ('ejemplo_emisores.csv', '.'),
     ],
-    hiddenimports=['bs4', 'soupsieve', 'requests', 'charset_normalizer', 'idna', 'certifi'],
+    hiddenimports=['bs4', 'soupsieve', 'requests', 'charset_normalizer', 'idna', 'certifi',
+                   'difflib', 'unicodedata'],
     hookspath=[],
     runtime_hooks=[],
     # tkinter NO se excluye: lo usa el boton "Examinar..." (selector nativo de carpetas)
