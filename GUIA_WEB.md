@@ -19,6 +19,7 @@ funcionando igual.
 |---|---|
 | `app_web.py` | Servidor web. Reutiliza la lógica de `app.py` y de los scripts. |
 | `interfaz_web.html` | El formulario, sin selector de carpetas y con clave de acceso. |
+| `buscador_cmf.py` | Buscador de entidades por nombre: entrega el RUT a partir del listado público de la CMF. |
 | `render.yaml` | Configuración de despliegue que Render lee sola. |
 | `.gitignore` | Excluye `build/` y `dist/` del repositorio. |
 

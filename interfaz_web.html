@@ -179,6 +179,25 @@
     content:""; position:absolute; left:0; right:0; bottom:-1px; height:2.5px; background:var(--naranjo);
   }
 
+  /* ---------- Buscador por nombre ---------- */
+  .resultados-busca{
+    margin-top:8px; border:1px solid var(--linea); border-radius:4px;
+    max-height:210px; overflow:auto;
+  }
+  .resultados-busca button{
+    display:flex; width:100%; gap:12px; align-items:baseline; text-align:left;
+    background:#fff; border:0; border-bottom:1px solid var(--linea-tenue);
+    padding:8px 12px; font-size:13px; color:var(--tinta);
+  }
+  .resultados-busca button:last-child{border-bottom:0}
+  .resultados-busca button:hover:not(:disabled){background:var(--nieve)}
+  .resultados-busca button:disabled{color:var(--gris-claro); cursor:default}
+  .resultados-busca .r-nombre{flex:1; min-width:0; font-weight:600; color:var(--verde)}
+  .resultados-busca button:disabled .r-nombre{color:var(--gris-claro)}
+  .resultados-busca .r-rut{flex:0 0 auto; font-size:12.5px; color:var(--gris); white-space:nowrap}
+  .resultados-busca .r-nota{flex:0 0 auto; font-size:11px; color:var(--gris-claro); white-space:nowrap}
+  .resultados-busca p{margin:0; padding:10px 12px; font-size:12.5px; color:var(--gris-claro)}
+
   /* ---------- Avanzado ---------- */
   details.avanzado{margin-top:14px}
   details.avanzado summary{
@@ -372,7 +391,14 @@
       </div>
 
       <div id="panelManual">
-        <label for="ruts">RUT de las entidades</label>
+        <label for="buscaNombre">Buscar por nombre</label>
+        <input type="text" id="buscaNombre" placeholder="Ej.: aguas andinas" autocomplete="off">
+        <div class="ayuda" id="ayudaBusca">
+          Escribe parte del nombre y elige la entidad: su RUT se agrega a la lista de abajo.
+        </div>
+        <div id="resultadosBusca" class="resultados-busca oculto"></div>
+
+        <label for="ruts" style="margin-top:16px">RUT de las entidades</label>
         <textarea id="ruts" placeholder="99511240&#10;91.337.000 - 7&#10;76123456"></textarea>
         <div class="ayuda">
           Uno por línea (o separados por coma). Da lo mismo cómo lo escribas:
@@ -674,6 +700,78 @@ function calcularPrevio(){
 }
 ["ruts","anioDesde","anioHasta","sleep"].forEach(id => $(id).addEventListener("input", calcularPrevio));
 ["meses"].forEach(id => $(id).addEventListener("change", calcularPrevio));
+
+/* ---------- Buscador por nombre ---------- */
+let esperaBusca = null, turnoBusca = 0;
+
+function mensajeBusca(texto){
+  const caja = $("resultadosBusca");
+  caja.innerHTML = "";
+  const p = document.createElement("p");
+  p.textContent = texto;
+  caja.appendChild(p);
+  caja.classList.remove("oculto");
+}
+
+async function buscarPorNombre(){
+  const texto = $("buscaNombre").value.trim();
+  const caja = $("resultadosBusca");
+  if (texto.length < 3) { caja.classList.add("oculto"); caja.innerHTML = ""; return; }
+
+  const turno = ++turnoBusca;   // si llega tarde una búsqueda anterior, se descarta
+  const params = new URLSearchParams({
+    q: texto, tipoentidad: $("tipoentidad").value, mercado: $("mercado").value,
+  });
+  let r, d;
+  try {
+    r = await fetch("/api/buscar?" + params);
+    d = await r.json();
+  } catch { if (turno === turnoBusca) mensajeBusca("No se pudo conectar con el servidor."); return; }
+  if (turno !== turnoBusca) return;
+  if (r.status === 401) { pedirClave(); return; }
+  if (!r.ok) { mensajeBusca(d.error || "No se pudo buscar."); return; }
+  if (!d.resultados.length) {
+    mensajeBusca("No hay entidades con ese nombre en el registro elegido. " +
+                 "Prueba con otra palabra o cambia el registro más abajo.");
+    return;
+  }
+
+  const yaEstan = new Set(parsearRuts($("ruts").value));
+  caja.innerHTML = "";
+  for (const e of d.resultados) {
+    const b = document.createElement("button");
+    b.type = "button";
+    const partes = [
+      ["r-nombre", e.nombre],
+      ["r-rut", e.rut + "-" + e.dv],
+      ["r-nota", yaEstan.has(e.rut) ? "agregada" : (e.vigente ? "" : "no vigente")],
+    ];
+    for (const [clase, txt] of partes) {
+      const s = document.createElement("span");
+      s.className = clase; s.textContent = txt;
+      b.appendChild(s);
+    }
+    b.disabled = yaEstan.has(e.rut);
+    b.addEventListener("click", () => {
+      const area = $("ruts");
+      area.value = (area.value.trim() ? area.value.replace(/\s+$/, "") + "\n" : "") + e.rut + "-" + e.dv;
+      b.disabled = true;
+      b.lastChild.textContent = "agregada";
+      calcularPrevio();
+    });
+    caja.appendChild(b);
+  }
+  caja.classList.remove("oculto");
+}
+
+$("buscaNombre").addEventListener("input", () => {
+  clearTimeout(esperaBusca);
+  esperaBusca = setTimeout(buscarPorNombre, 350);
+});
+$("buscaNombre").addEventListener("keydown", (ev) => {
+  if (ev.key === "Enter") { ev.preventDefault(); clearTimeout(esperaBusca); buscarPorNombre(); }
+});
+$("registro").addEventListener("change", () => { if ($("buscaNombre").value.trim()) buscarPorNombre(); });
 
 /* ---------- Iniciar / detener ---------- */
 $("btnIniciar").addEventListener("click", async () => {

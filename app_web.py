@@ -49,6 +49,7 @@ from pathlib import Path
 from urllib.parse import urlparse, parse_qs
 
 import app  # reutiliza la lógica de la versión local (no abre nada al importarse)
+import buscador_cmf
 
 PUERTO = int(os.environ.get("PORT", "8765"))
 CLAVE = os.environ.get("CLAVE_ACCESO", "").strip()
@@ -236,6 +237,8 @@ class Handler(BaseHTTPRequestHandler):
             self._json(estado)
         elif ruta.path == "/api/zip":
             self._enviar_zip(ident)
+        elif ruta.path == "/api/buscar":
+            self._buscar(consulta)
         else:
             self._json({"error": "no encontrado"}, 404)
 
@@ -263,6 +266,20 @@ class Handler(BaseHTTPRequestHandler):
             self._json({"error": str(exc)}, 400)
 
     # -- acciones ---------------------------------------------------------
+    def _buscar(self, consulta: dict):
+        """Busca entidades por nombre en el listado público del registro."""
+        texto = (consulta.get("q") or [""])[0][:80]
+        tipoentidad = (consulta.get("tipoentidad") or ["RVEMI"])[0].strip()
+        mercado = (consulta.get("mercado") or ["V"])[0].strip()
+        if not (tipoentidad.isalnum() and mercado.isalnum()
+                and len(tipoentidad) <= 12 and len(mercado) <= 4):
+            self._json({"error": "Los códigos del registro no son válidos."}, 400)
+            return
+        try:
+            self._json({"resultados": buscador_cmf.buscar(texto, tipoentidad, mercado)})
+        except Exception as exc:  # noqa: BLE001
+            self._json({"error": f"No se pudo obtener el listado de entidades de la CMF: {exc}"}, 502)
+
     def _entrar(self, datos: dict):
         if not CLAVE:
             self._json({"ok": True})
